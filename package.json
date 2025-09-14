@@ -1,0 +1,42 @@
+{
+  "name": "desktop-ai-assistant",
+  "version": "1.0.0",
+  "description": "Windows桌面AI小助手 - 悬浮小机器人",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "concurrently \"npm run dev:react\" \"wait-on http://localhost:3000 && electron .\"",
+    "dev:react": "cd src/renderer && npm start",
+    "build": "npm run build:react && electron-builder",
+    "build:react": "cd src/renderer && npm run build",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "electron": "^25.0.0",
+    "electron-builder": "^24.6.4",
+    "wait-on": "^7.0.1"
+  },
+  "dependencies": {
+    "axios": "^1.12.1",
+    "electron-store": "^8.2.0",
+    "sqlite3": "^5.1.6"
+  },
+  "build": {
+    "appId": "com.desktop.ai.assistant",
+    "productName": "AI小助手",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/main/**/*",
+      "src/renderer/build/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    }
+  }
+}

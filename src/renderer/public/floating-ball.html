@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI小助手 - 小猫助手</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: transparent !important;
+        overflow: hidden;
+        user-select: none;
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+        width: 64px;
+        height: 64px;
+      }
+      
+      .floating-assistant {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: var(--primary-warm);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--secondary-light);
+        box-shadow: 
+          0 8px 32px rgba(196, 164, 132, 0.08),
+          0 2px 8px rgba(196, 164, 132, 0.04);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        position: relative;
+        overflow: hidden;
+        -webkit-app-region: drag;
+      }
+      
+      .floating-cat:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 15px 45px rgba(255, 154, 158, 0.6);
+        background: linear-gradient(135deg, #ff8a95 0%, #ffc3ee 50%, #ffc3ee 100%);
+      }
+      
+      .floating-cat:active {
+        transform: translateY(-1px) scale(0.98);
+        transition: all 0.1s ease;
+      }
+      
+      /* 小猫耳朵 */
+      .cat-ears {
+        position: absolute;
+        top: -8px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 15px;
+        z-index: 2;
+      }
+      
+      .ear {
+        width: 16px;
+        height: 16px;
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        position: relative;
+        animation: earWiggle 3s ease-in-out infinite;
+      }
+      
+      .ear::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 8px;
+        height: 8px;
+        background: rgba(255, 192, 203, 0.6);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      }
+      
+      .ear:nth-child(2) {
+        animation-delay: 0.5s;
+      }
+      
+      @keyframes earWiggle {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-5deg); }
+        75% { transform: rotate(5deg); }
+      }
+      
+      /* 小猫脸部 */
+      .cat-face {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      
+      .cat-eyes {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 2px;
+      }
+      
+      .eye {
+        width: 8px;
+        height: 8px;
+        background: #333;
+        border-radius: 50%;
+        animation: blink 4s infinite;
+      }
+      
+      @keyframes blink {
+        0%, 90%, 100% { 
+          height: 8px;
+          background: #333;
+        }
+        95% { 
+          height: 2px;
+          background: #333;
+        }
+      }
+      
+      .cat-nose {
+        width: 4px;
+        height: 3px;
+        background: #ff69b4;
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        margin-bottom: 1px;
+      }
+      
+      .cat-mouth {
+        font-size: 10px;
+        color: #666;
+        line-height: 1;
+      }
+      
+      /* 小猫尾巴 */
+      .cat-tail {
+        position: absolute;
+        right: -12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 4px;
+        background: linear-gradient(90deg, #ff9a9e 0%, #fecfef 100%);
+        border-radius: 10px;
+        transform-origin: left center;
+        animation: tailWag 2s ease-in-out infinite;
+        z-index: 0;
+      }
+      
+      @keyframes tailWag {
+        0%, 100% { transform: translateY(-50%) rotate(-10deg); }
+        50% { transform: translateY(-50%) rotate(10deg); }
+      }
+      
+      /* 光晕效果 */
+      .floating-cat::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, 
+          rgba(255, 154, 158, 0.3) 0%, 
+          rgba(254, 207, 239, 0.3) 50%, 
+          rgba(255, 154, 158, 0.3) 100%);
+        border-radius: 22px;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      
+      .floating-cat:hover::before {
+        opacity: 1;
+        animation: glow 2s ease-in-out infinite alternate;
+      }
+      
+      @keyframes glow {
+        from { opacity: 0.5; }
+        to { opacity: 1; }
+      }
+      
+      /* 状态指示器 */
+      .status-indicator {
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        width: 12px;
+        height: 12px;
+        background: #4CAF50;
+        border-radius: 50%;
+        border: 2px solid white;
+        animation: pulse 2s infinite;
+        z-index: 3;
+      }
+      
+      @keyframes pulse {
+        0% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      
+      /* 悬停提示 */
+      .tooltip {
+        position: absolute;
+        bottom: -35px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        z-index: 10;
+      }
+      
+      .tooltip::before {
+        content: '';
+        position: absolute;
+        top: -4px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-bottom: 4px solid rgba(0, 0, 0, 0.8);
+      }
+      
+      .floating-cat:hover .tooltip {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="floating-assistant">
+      <div class="status-ring"></div>
+      <div class="assistant-core"></div>
+      <div class="connection-dot"></div>
+      <div class="click-feedback"></div>
+      <div class="hover-hint">AI助手</div>
+    </div>
+  </body>
+</html>
